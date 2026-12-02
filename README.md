@@ -10,9 +10,10 @@ A self-hosted GitHub pull-request reviewer for Java and Spring Boot. It runs you
 
 ## See it work in under a minute, without installing anything
 
-1. **Watch the demo:** a review finds a failing test, Apply Fix commits the change after developer approval, and a fresh review passes. [▶ Watch the CodeGuard AI demo](demo-video/codeguard-demo-video.mp4)
-2. **Look at the screenshots** below: a real review, a verified test failure, a suggested fix and the review after it.
-3. **Run the Java sample yourself** (JDK 21 + Maven, two commands, see [Run the sample tests](#run-the-sample-tests)).
+1. **Read real reviews:** CodeGuard's own comments on public pull requests, nothing to install: [codeguard-demo-prs](https://github.com/ISabiTech16/codeguard-demo-prs/pulls).
+2. **Watch the demo:** a review finds a failing test, Apply Fix commits the change after developer approval, and a fresh review passes. [▶ Watch the CodeGuard AI demo](YOUR_DEMO_VIDEO_LINK)
+3. **Look at the screenshots** below: a real review, a verified test failure, a suggested fix and the review after it.
+4. **Run the Java sample yourself** (JDK 21 + Maven, two commands, see [Run the sample tests](#run-the-sample-tests)).
 
 ## What we saw on our own lab pull requests
 
