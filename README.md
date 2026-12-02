@@ -4,7 +4,7 @@
 
 > This repository is a **public preview** containing documentation, screenshots, and one real, independently runnable Java module with its tests. Explore the implementation and evaluate the code quality before purchasing the full application.
 >
-> **Get the full CodeGuard AI source code:** [Purchase on Gumroad](https://javacoder716.gumroad.com/l/codeguard-ai)
+> **Get the full CodeGuard AI source code:** [Purchase on Gumroad](https://isabitech.gumroad.com/l/codeguard-ai)
 
 **Want to evaluate before purchasing?** Clone the public repository, inspect the Java implementation, run the included tests, and review the screenshots. The complete application source code is distributed separately.
 
