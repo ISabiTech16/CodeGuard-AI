@@ -390,4 +390,4 @@ You can inspect the public Java implementation, run its tests, and review the pr
 
 If the self-hosted approach, evidence-based review workflow and customization capabilities match your requirements, get the complete application source code.
 
-**[Purchase CodeGuard AI on Gumroad](https://javacoder716.gumroad.com/l/codeguard-ai)**
+**[Purchase CodeGuard AI on Gumroad](https://isabitech.gumroad.com/l/codeguard-ai)**
