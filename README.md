@@ -1,66 +1,85 @@
-# CodeGuard AI
+CodeGuard AI
 
-**Self-hosted GitHub pull-request reviewer for Java and Spring Boot that shows its evidence.**
+Your AI reviewer says "looks good." Your tests say otherwise. CodeGuard AI believes the tests.
 
-> This repository is a **public preview** containing documentation, screenshots, and one real, independently runnable Java module with its tests. Explore the implementation and evaluate the code quality before purchasing the full application.
->
-> **Get the full CodeGuard AI source code:** [Purchase on Gumroad](https://isabitech.gumroad.com/l/codeguard-ai)
+A self-hosted GitHub pull-request reviewer for Java and Spring Boot. It runs your project's tests on the PR, compares them with the base branch, and when it cannot prove something it says UNVERIFIED instead of showing a green tick.
 
-**Want to evaluate before purchasing?** Clone the public repository, inspect the Java implementation, run the included tests, and review the screenshots. The complete application source code is distributed separately.
+Get the full source on Gumroad:https://isabitech.gumroad.com/l/codeguard-ai · Personal $19 · Developer $39 · Team (up to 8 developers) $99 · 14-day refund · by IsabiTech
 
-[Explore the runnable Java sample](sample/test-outcome/)
+This repository is the public preview: documentation, screenshots and one real, runnable Java module with its tests. The complete application (Spring Boot source, Docker Compose, the 15-PR test lab and the docs) is the paid package. It is not a free edition.
 
-[Get the complete CodeGuard AI source code](https://javacoder716.gumroad.com/l/codeguard-ai)
+See it work in under a minute, without installing anything
+Watch the demo: a review finds a failing test, Apply Fix commits the change after developer approval, and a fresh review passes. ▶ Watch the CodeGuard AI demo
+Look at the screenshots below: a real review, a verified test failure, a suggested fix and the review after it.
+Run the Java sample yourself (JDK 21 + Maven, two commands, see Run the sample tests).
+What we saw on our own lab pull requests
 
----
+These are results from our test repository, with deliberately planted problems. They show how the rules behave, not real-world accuracy.
 
-## Public Preview vs Complete Product
+Pull request	What CodeGuard reported
+A test that fails about 1 run in 3, added by the PR	"Intermittent failure introduced by this PR", with run counts for the PR and the base branch
+The same test already flaky on the base branch	"Already flaky", not blamed on the PR
+A test that always fails	Do Not Merge (failed in 3 of 3 runs)
+A test run that executes zero tests	UNVERIFIED, never "Safe to Merge", even when the AI said merge
+A PR that deletes most of the tests	UNVERIFIED: "only 3 ran, against 7"
+A "fix" that only emptied the test	Rejected by the sandbox
+SQL injection by string concatenation	SEC-SQLI, High, verified: blocks the merge
+The same feature with a PreparedStatement	No finding (false-alarm check)
 
-This repository is designed to help developers evaluate the engineering approach behind CodeGuard AI before purchasing.
+The full package includes the 15 prepared pull requests, the expected result for each, and a script that pushes them to a test repository, so you can check these claims before you rely on the tool.
 
-| Component | Public Repository | Complete Product |
-|---|---|---|
-| Product overview and documentation | Yes | Yes |
-| Application screenshots | Yes | Yes |
-| Runnable Java sample | Yes | Yes |
-| Sample unit tests | Yes | Yes |
-| Complete Spring Boot application | No | Yes |
-| Full AI review engine | No | Yes |
-| Complete GitHub integration | No | Yes |
-| Full dashboard | No | Yes |
-| Team rules and policy engine | No | Yes |
-| Complete application source code | No | Yes |
+Where your code goes
 
-The public repository is a technical preview. It is not a free edition or a complete alternative to the commercial product.
+CodeGuard runs on your machine or server. There is no IsabiTech server in the path, and the source contains no telemetry.
 
-You can inspect the included implementation and run its tests independently before deciding whether to purchase.
+GitHub (api.github.com): reads the PR's files and posts the review comment, with your own token.
+Your AI provider, which you choose: Ollama on your own machine (nothing leaves your network), or OpenAI (api.openai.com), Gemini (generativelanguage.googleapis.com) or Groq (api.groq.com). With a hosted provider, the changed files' diffs and a short repository context go to that provider under your own API key and its terms.
+GitHub sign-in (github.com), only if you turn on GitHub login.
 
-**[Get the complete application source code](https://javacoder716.gumroad.com/l/codeguard-ai)**
+Tests run in a Docker container on your own machine. The Compose sandbox gives the CodeGuard container access to your Docker daemon, so use it on a machine you dedicate to CodeGuard and on repositories you trust. The shipped configuration lets test containers reach the network so projects can download dependencies; turn that off for forks and outside contributors. Details are in the security guide that ships with the package.
 
----
+What makes it different
+Every finding says how it was found. An unverified AI claim cannot score above 60/100 (see Evidence labels).
+The merge verdict comes from a policy you set, not from the model's confidence. A finding blocks only if its severity, confidence, verification status and category pass your thresholds. Advisory mode shows what would have been blocked before you let it block anything.
+Real test evidence. PASSED needs exit code 0, at least one test counted and zero failures. "Exit 0 with no tests" is never a pass, and a pass that ran under half the tests of the last trusted run is UNVERIFIED.
+Flaky tests judged by evidence. When a PR fails a test the base branch did not, CodeGuard reruns both sides and compares failure counts.
+Suggestions that get run, not trusted. Apply Fix records applied, built and tested separately, and rejects a patch that breaks the build or the tests.
+Every review ends with "What CodeGuard did not verify".
+Public preview vs complete product
+Component	Public repository	Complete product
+Product overview and documentation	Yes	Yes
+Application screenshots	Yes	Yes
+Runnable Java sample and its unit tests	Yes	Yes
+Complete Spring Boot application	No	Yes
+Full AI review engine	No	Yes
+Complete GitHub integration	No	Yes
+Full dashboard, sign-in and roles	No	Yes
+Team rules and policy engine	No	Yes
+15-PR test lab, benchmark suite and docs	No	Yes
+Complete application source code	No	Yes
+What it does
 
-## What it does
+CodeGuard AI connects GitHub pull requests to an AI provider of your choice (Groq, OpenAI, Gemini or local Ollama), reviews code changes, runs your tests in a sandbox, and explains what it verified and what it only inferred. You run it on your own infrastructure. Technology: Java 21, Spring Boot 3.
 
-CodeGuard AI connects GitHub pull requests to an AI provider of your choice (Groq, OpenAI, Gemini, or local Ollama), reviews code changes, and explains what it **verified** and what it only **inferred**.
+How a review works:
 
-You run it on your own infrastructure.
-
-**Technology stack:** Java 21, Spring Boot 3.
-
-## Evidence labels
+A PR number is entered in the dashboard, or a webhook delivers it.
+CodeGuard fetches the PR's files and runs deterministic checks (test quality, security flow, secrets, impact analysis).
+The AI reviews the changes; every quoted snippet is looked up in the file at the reviewed commit.
+Your project's tests run in a Docker sandbox, and failures are compared with the base branch.
+Your merge policy decides the verdict, and the review lists what was not verified.
+Optionally the review is posted to the PR as a comment, tied to the exact commit it analysed.
+Evidence labels
 
 Every finding carries one of four evidence labels:
 
-| Label | Meaning |
-|---|---|
-| **Verified by rule** | A deterministic check observed the issue directly (for example, a test method with zero assertions). |
-| **Rule-based heuristic** | A deterministic pattern or name-based scan detected a potential issue that should be confirmed by a human. |
-| **AI finding, code located** | The AI reported an issue, and CodeGuard located the quoted snippet in the file at the reviewed commit. |
-| **AI inference, unverified** | The AI reported an issue, but the quoted snippet could not be located in the source. |
+Label	Meaning
+Verified by rule	A deterministic check observed the issue directly (for example, a test method with zero assertions).
+Rule-based heuristic	A deterministic pattern or name-based scan detected a potential issue that should be confirmed by a human.
+AI finding, code located	The AI reported an issue, and CodeGuard located the quoted snippet in the file at the reviewed commit.
+AI inference, unverified	The AI reported an issue, but the quoted snippet could not be located in the source.
 
-Confidence is capped by evidence: an unverified AI claim cannot score above 60/100.
-
-The merge verdict comes from a configurable policy, not from the model's confidence score.
+Confidence is capped by evidence: an unverified AI claim cannot score above 60/100. The merge verdict comes from a configurable policy, not from the model's confidence score.
 
 ## Demo
 
@@ -98,296 +117,86 @@ Watch CodeGuard AI review a GitHub pull request, identify a test failure, sugges
 
 ---
 
-## What the full version includes
+What the full version includes
+GitHub webhook and API integration, and multi-provider AI support (Groq, OpenAI, Gemini, Ollama).
+Evidence labels and configurable merge policies, with advisory mode.
+Stale-review protection: each review is tied to the exact commit it analysed.
+Test-quality analysis: empty tests, trivially true or commented-out assertions, tests that assert what they stubbed, unseeded random values in assertions.
+Security flow analysis (SQL injection, command injection, path traversal, SSRF, XXE) and deterministic checks on added lines (committed secrets, disabled TLS verification, weak hashes and more).
+Docker test execution with explicit statuses: PASSED, FAILED, ERROR, TIMED_OUT, NO_TESTS_EXECUTED and NOT_RUN, base-branch comparison and flaky-test reruns.
+Suggested fixes with an explicit Apply Fix step.
+Sign-in (email and password, optional GitHub OAuth) with four roles: Owner, Admin, Developer, Viewer.
+Team rules and dismissal learning, review history, Markdown and PDF export.
+A 15-PR test lab with expected results, and a frozen benchmark suite (73 cases) with a regression gate.
+Installation guide, testing guide, security and data-flow documentation, API documentation with a Postman collection, database schema.
+Run the sample tests
 
-The complete CodeGuard AI application includes:
+This repository includes a real sample module from CodeGuard AI: the Test Outcome Engine. It classifies test execution results without reporting an unverified run as successful.
 
-- GitHub webhook and API integration.
-- Multi-provider AI support (Groq, OpenAI, Gemini, and Ollama).
-- Evidence labels and configurable merge policies.
-- Stale-review protection: each review is tied to the exact commit it analyzed.
-- Test-quality analysis (empty tests, trivially true or commented-out assertions, and more).
-- Deterministic checks on added lines (committed secrets, disabled TLS verification, SQL built by concatenation, and more).
-- Opt-in Docker test execution with explicit statuses: `PASSED`, `FAILED`, `ERROR`, `TIMED_OUT`, `NO_TESTS_EXECUTED`, and `NOT_RUN`.
-- Suggested fixes with an explicit Apply Fix step.
-- Team rules and dismissal learning.
-- Review history.
-- Markdown and PDF export.
-- Installation guide and testing guide.
-- Security and data-flow documentation.
-- API documentation and Postman collection.
-- Database schema.
+What it demonstrates:
 
-**Note:** These are full-product capabilities. This public repository does not contain the complete application source code.
+Honest test classification: a run is PASSED only when the command exits successfully, readable results confirm execution, at least one test ran, and no failures or errors occurred.
+Zero-test detection: a successful build with zero executed tests is not a passing test run.
+Failure and timeout handling: failed tests, execution errors and timeouts are reported separately.
+Changed test mapping: changed JVM test files are matched against executed JUnit suites.
+Console output parsing: JUnit-related, Python unittest and pytest console output.
+Failure comparison: tests fixed and newly broken after a patch.
 
----
+Requirements: JDK 21 and Maven.
 
-## How setup works
-
-The full CodeGuard AI application is designed to run on your own infrastructure.
-
-A typical setup involves:
-
-1. Installing JDK 21 and Maven.
-2. Choosing a database (H2 for a quick trial or MySQL for a longer-running setup).
-3. Creating a GitHub personal access token with the minimum required repository permissions.
-4. Configuring an AI provider using an API key or a local Ollama model.
-5. Running the Spring Boot application and opening the dashboard.
-6. Connecting a repository and providing a pull request number to start a review.
-
-A webhook is optional.
-
-The complete installation instructions are provided with the full application.
-
-## Where your code goes
-
-CodeGuard runs on your infrastructure.
-
-With Ollama, your code can remain within your own environment. If you choose OpenAI, Gemini, or Groq, the changed files and the context required for the review are sent to the selected provider, subject to that provider's terms and your configuration.
-
----
-
-## Architecture overview
-
-At a high level, CodeGuard AI follows this pull-request review workflow:
-
-```mermaid
-flowchart TD
-    A[GitHub Pull Request] --> B[CodeGuard AI]
-    B --> C[Repository Context Analysis]
-    C --> D[Deterministic Checks]
-    C --> E[AI Analysis]
-    D --> F[Evidence Classification]
-    E --> F
-    F --> G[Configurable Merge Policy]
-    G --> H[Review Report]
-    H --> I[GitHub Review]
-    H --> J[Review Dashboard]
-    B -. Optional .-> K[Docker Test Validation]
-    K --> H
-```
-
-The diagram is a high-level conceptual overview of the review workflow, not a complete internal implementation diagram.
-
-## What to inspect before purchasing
-
-If you are evaluating CodeGuard AI as a developer or engineering team, these are useful starting points:
-
-| Area | What you can evaluate |
-|---|---|
-| Test outcome classification | How test execution results are classified |
-| Test-report parsing | How test reports are interpreted |
-| Unit tests | How the public sample's behavior is tested |
-| Evidence classification | How the product distinguishes verified and inferred findings |
-| Product screenshots | How the application presents review results |
-| Documentation | Product scope, deployment model and limitations |
-
-The runnable Java sample is particularly useful if you want to inspect the implementation rather than relying only on screenshots or marketing descriptions.
-
-## Sample review report
-
-The full application produces review findings and test-validation results as part of its review workflow.
-
-When evaluating a review, pay attention to:
-
-- The finding and its evidence classification.
-- Whether the relevant code was located.
-- The severity and confidence assigned.
-- The configured merge-policy decision.
-- The actual test execution status.
-- What CodeGuard did not verify.
-
-A finding marked as AI inference is not the same as a verified defect. Similarly, a test result should only be considered successful when the execution evidence supports that conclusion.
-
-The public repository does not claim that the sample test results establish the real-world accuracy of the complete application.
-
----
-
-## Repository structure
-
-```text
-CodeGuard-AI/
-│
-├── README.md
-│
-├── docs/
-│   └── images/
-│       ├── 01-review-overview.png
-│       ├── 02-verified-test-failure.png
-│       ├── 03-suggested-apply-fix.png
-│       ├── 04-after-apply-fix.png
-│       └── 05-test-quality-detection.png
-│
-└── sample/
-    └── test-outcome/
-        ├── pom.xml
-        └── src/
-            ├── main/
-            │   └── java/
-            │       └── com/
-            │           └── codeguard/
-            │               ├── analysis/
-            │               │   ├── TestOutcome.java
-            │               │   ├── TestReportParser.java
-            │               │   ├── Code.java
-            │               │   └── Lang.java
-            │               │
-            │               └── dto/
-            │                   ├── TestExecutionEvidence.java
-            │                   └── PullRequestFile.java
-            │
-            └── test/
-                └── java/
-                    └── com/
-                        └── codeguard/
-                            └── analysis/
-                                └── TestOutcomeTest.java
-```
-
-## Runnable Java sample: Test Outcome Engine
-
-This repository includes a real sample module from CodeGuard AI.
-
-The **Test Outcome Engine** demonstrates how CodeGuard classifies test execution results without incorrectly reporting an unverified test run as successful.
-
-### Key capabilities demonstrated
-
-- **Honest test classification:** A test run is marked `PASSED` only when the command exits successfully, readable results confirm execution, at least one test ran, and no failures or errors occurred.
-- **Zero-test detection:** Distinguishes a successful build with zero executed tests from a genuine passing test run.
-- **Failure detection:** Identifies failed tests and execution errors.
-- **Timeout handling:** Reports timed-out test execution separately.
-- **Changed test mapping:** Matches changed JVM test files against executed JUnit suites.
-- **Console output parsing:** Demonstrates parsing of JUnit-related, Python unittest, and pytest console output.
-- **Failure comparison:** Identifies tests fixed and newly broken after a patch.
-
-### Run the sample tests
-
-**Requirements:**
-- JDK 21
-- Maven
-
-Clone the repository:
-
-```bash
 git clone https://github.com/ISabiTech16/CodeGuard-AI.git
-```
-
-Navigate to the sample module:
-
-```bash
 cd CodeGuard-AI/sample/test-outcome
-```
-
-Run the tests:
-
-```bash
 mvn clean test
-```
 
-### Verified test execution
+Verified output on Java 21 and Maven:
 
-The sample was successfully compiled and tested using Java 21 and Maven.
+Tests executed	Failures	Errors	Skipped	Build
+10	0	0	0	BUILD SUCCESS
 
-| Test result | Verified output |
-|---|---:|
-| Tests executed | 10 |
-| Failures | 0 |
-| Errors | 0 |
-| Skipped | 0 |
-| Build status | **BUILD SUCCESS** |
+These results describe the included sample module. They are not a claim about the full application's test coverage.
 
-The test results demonstrate the behavior of the included sample module. They are not a claim about the full application's overall test coverage.
+What to inspect before purchasing
+Area	What you can evaluate
+Test outcome classification	How test execution results are classified
+Test-report parsing	How test reports are interpreted
+Unit tests	How the sample's behaviour is tested
+Evidence classification	How verified and inferred findings are told apart
+Screenshots	How the application presents review results
+Repository structure
+CodeGuard-AI/
+├── README.md
+├── docs/images/                  screenshots
+└── sample/test-outcome/          runnable Java sample (pom.xml, src/main, src/test)
+    └── src/main/java/com/codeguard/
+        ├── analysis/             TestOutcome, TestReportParser, Code, Lang
+        └── dto/                  TestExecutionEvidence, PullRequestFile
+Limitations
+AI findings and suggested fixes are advisory. Review proposed changes before merging.
+It is a source-code purchase: you configure, run and maintain it. Run it behind HTTPS (reverse proxy or VPN), as you would any internal tool.
+Analysis is static and name-based, so it can miss indirect coverage and callers the change never touched. The benchmark uses planted cases: it shows the rules behave as designed, not real-world accuracy.
+Test execution needs Docker. Without it, reviews still work and the test verdict reads "Verify Before Merge". With network access inside the test container disabled, dependencies may be unavailable and the run ends as ERROR, never as a pass.
+Flaky-test reruns need the sandbox and make a review take about 4 to 6 minutes instead of about 1. With 3 runs per side, a test that fails only rarely on the base branch can be mistaken for one the PR made flaky; that case warns and does not block.
+Built for self-hosted, single-team use, not as a public multi-tenant service.
+Frequently asked questions
 
----
+Is CodeGuard AI open source? No. This repository contains selected preview material and a runnable Java sample. The complete application source code is distributed through the commercial product.
 
-## Limitations
+Is it hosted? No. You run it yourself.
 
-- AI findings and suggested fixes are advisory. Always review proposed changes before merging.
-- Test-quality and impact analysis use static and name-based techniques and may miss indirect coverage.
-- Docker test execution is opt-in. With network access disabled (the default), dependencies may be unavailable, resulting in an `ERROR` rather than a passing result.
-- The full application has no built-in authentication. Run it behind a VPN, reverse proxy, or private network.
-- CodeGuard is intended for self-hosted, single-team, private use, not as a public multi-tenant service.
-- The public repository contains only the documented preview and runnable sample, not the complete application.
+Can I use local AI models? Yes, through Ollama, depending on your hardware. External providers may charge their own API fees.
 
-## Security and data-flow considerations
+Does it have sign-in and roles? Yes: email and password, optional GitHub OAuth, and four roles. Run it behind HTTPS.
 
-CodeGuard AI is designed to run on infrastructure controlled by the user.
+Can I try it without blocking my team's merges? Yes. Advisory mode reports what would have been blocked and blocks nothing.
 
-Before deploying the full application, consider:
+Does it guarantee bug-free code? No. Findings and fixes are advisory. Inspect the evidence and validate changes before merging.
 
-- Restricting dashboard access through a VPN, reverse proxy or private network.
-- Using GitHub tokens with the minimum permissions required.
-- Keeping webhook secrets and AI-provider credentials out of source control.
-- Understanding which changed files and repository context are sent to an external AI provider.
-- Using Ollama when local model processing is preferred.
-- Reviewing Docker execution settings before testing untrusted pull-request code.
-- Understanding that enabling network access inside a test container is a security decision.
+Can I inspect the implementation before buying? Yes. The sample module's source and tests are in this repository.
 
-The full application has no built-in authentication. Deployment security must be configured by the operator.
+Where can I buy it? On Gumroad:https://isabitech.gumroad.com/l/codeguard-ai
 
----
+License
 
-## Frequently asked questions
+The sample module and documentation in this repository are provided for review only. They may not be copied, redistributed or used commercially without permission. The complete CodeGuard AI product is licensed under the terms provided with your purchase on Gumroad.
 
-### Is CodeGuard AI open source?
-
-No. This repository contains selected public preview materials and a runnable Java sample. The complete application source code is distributed separately through the commercial product.
-
-### Can I run the public sample?
-
-Yes. You can clone the repository and run the included Test Outcome Engine tests using JDK 21 and Maven.
-
-### Is the complete application hosted?
-
-No. CodeGuard AI is self-hosted software that you run on your own infrastructure.
-
-### Can I use local AI models?
-
-Yes. The full product supports Ollama, subject to your local hardware and model configuration.
-
-### Does CodeGuard AI require an external AI API?
-
-Not if you configure a supported local Ollama model. External AI providers may charge their own API fees.
-
-### Does CodeGuard AI guarantee bug-free code?
-
-No. AI findings and suggested fixes are advisory. Developers should inspect evidence and validate changes before merging.
-
-### Does the full application include authentication?
-
-No. It should be deployed behind a VPN, reverse proxy or private network.
-
-### Can I inspect the implementation before purchasing?
-
-Yes. The public repository includes a real Java sample module with its source code and tests, along with documentation and screenshots.
-
-### Where can I purchase the complete source code?
-
-You can purchase the complete application through Gumroad:
-
-[Get CodeGuard AI](https://javacoder716.gumroad.com/l/codeguard-ai)
-
----
-
-## Project status
-
-- **Technology:** Java 21 and Spring Boot 3.
-- **Public repository:** Documentation, screenshots, and the Test Outcome Engine sample.
-- **Sample test status:** 10 tests passed, 0 failures, 0 errors.
-- **Full application:** Available through the purchase link above.
-
-## License
-
-The sample module and documentation in this repository are provided for review only. They may not be copied, redistributed, or used commercially without permission.
-
-The complete CodeGuard AI product is licensed under the terms provided with your purchase on Gumroad.
-
----
-
-## Ready to evaluate CodeGuard AI?
-
-You can inspect the public Java implementation, run its tests, and review the product screenshots before purchasing.
-
-If the self-hosted approach, evidence-based review workflow and customization capabilities match your requirements, get the complete application source code.
-
-**[Purchase CodeGuard AI on Gumroad](https://isabitech.gumroad.com/l/codeguard-ai)**
+Ready to evaluate? Run the sample, read the lab results above, then get the complete source code:https://isabitech.gumroad.com/l/codeguard-ai
