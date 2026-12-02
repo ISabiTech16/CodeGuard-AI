@@ -26,6 +26,8 @@ These are results from our test repository, with deliberately planted problems. 
 | A test run that executes zero tests | UNVERIFIED, never "Safe to Merge", even when the AI said merge |
 | A PR that deletes most of the tests | UNVERIFIED: "only 3 ran, against 7" |
 | A "fix" that only emptied the test | Rejected by the sandbox |
+| A PR whose tests all pass but never check a boundary (optional mutation check) | `>` changed to `>=`, tests still pass: reported as "tests did not detect a deliberate change" (warns, adds about 2 minutes) |
+| A PR that adds a `.env` file | Not sent to the AI; the local secret check still flags it |
 | SQL injection by string concatenation | `SEC-SQLI`, High, verified: blocks the merge |
 | The same feature with a PreparedStatement | No finding (false-alarm check) |
 
@@ -38,6 +40,7 @@ CodeGuard runs on your machine or server. There is no IsabiTech server in the pa
 - **GitHub** (`api.github.com`): reads the PR's files and posts the review comment, with your own token.
 - **Your AI provider, which you choose:** Ollama on your own machine (nothing leaves your network), or OpenAI (`api.openai.com`), Gemini (`generativelanguage.googleapis.com`) or Groq (`api.groq.com`). With a hosted provider, the changed files' diffs and a short repository context go to that provider under your own API key and its terms.
 - **GitHub sign-in** (`github.com`), only if you turn on GitHub login.
+- **Never sent to the AI:** files such as `.env`, `*.pem`, `*.key`, `*.p12`, `*.jks` and `credentials.json`, plus any paths you list (for example `config/`). A secret in the PR title or description is still sent.
 
 Tests run in a Docker container on your own machine. The Compose sandbox gives the CodeGuard container access to your Docker daemon, so use it on a machine you dedicate to CodeGuard and on repositories you trust. The shipped configuration lets test containers reach the network so projects can download dependencies; turn that off for forks and outside contributors. Details are in the security guide that ships with the package.
 
